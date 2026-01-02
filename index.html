@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Invitación Carnaval Yayaye 2026</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(to bottom, #fff3cd, #ffeaa7);
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: #333;
+            padding: 10px;
+            overflow-x: hidden;
+            touch-action: manipulation;
+        }
+
+        h1 {
+            margin: 15px 0 20px 0;
+            color: #d68910;
+            text-align: center;
+            font-size: clamp(1.5rem, 5vw, 2.2rem);
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .flip-container {
+            perspective: 1200px;
+            cursor: pointer;
+            margin: 10px 0;
+            width: 100%;
+            max-width: 400px;
+            height: 60vh;
+            max-height: 500px;
+            touch-action: manipulation;
+        }
+
+        .flip-card {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+            transition: transform 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .flip-card.flipped {
+            transform: rotateY(-180deg);
+        }
+
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 25px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+            overflow: hidden;
+            background-size: cover !important;
+            background-position: center !important;
+            background-repeat: no-repeat !important;
+        }
+
+        .flip-card-front {
+            background-image: url("1.jpg");
+        }
+
+        .flip-card-back {
+            transform: rotateY(-180deg);
+            background-image: url("2.jpg");
+        }
+
+        .music-control {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            background: linear-gradient(145deg, #d68910, #b8860b);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 55px;
+            height: 55px;
+            cursor: pointer;
+            font-size: 22px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+            z-index: 1000;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .music-control:hover, .music-control:active {
+            transform: scale(1.1);
+            box-shadow: 0 12px 35px rgba(0,0,0,0.5);
+        }
+
+        .music-control.paused {
+            background: linear-gradient(145deg, #666, #555);
+        }
+
+        .instructions {
+            text-align: center;
+            font-size: clamp(0.85rem, 3vw, 1rem);
+            color: #666;
+            margin-top: 15px;
+            padding: 0 10px;
+            line-height: 1.4;
+        }
+
+        @media (max-width: 480px) {
+            body { padding: 5px; }
+            .flip-container { height: 65vh; max-height: 450px; }
+            h1 { margin: 10px 0 15px 0; }
+        }
+
+        @media (max-width: 360px) {
+            .flip-container { height: 70vh; max-height: 420px; }
+            .music-control { width: 50px; height: 50px; font-size: 20px; }
+        }
+
+        input, button, select, textarea { font-size: 16px; }
+    </style>
+</head>
+<body>
+    <button class="music-control" id="musicBtn" title="Pausar/Reanudar música">🎵</button>
+    
+    <h1>🪅 ¡Toca para voltear! 🪅</h1>
+    
+    <audio id="audioCueca" 
+           src="cueca.mp3" 
+           preload="auto" 
+           loop 
+           volume="0.6">
+    </audio>
+
+    <div class="flip-container" id="flipContainer">
+        <div class="flip-card" id="card">
+            <div class="flip-card-front"></div>
+            <div class="flip-card-back"></div>
+        </div>
+    </div>
+
+    <p class="instructions">
+        👆 Toca la tarjeta para voltearla y escuchar música<br>
+        📱 Optimizado para móviles
+    </p>
+
+    <script>
+        let audio = null;
+        let musicBtn = null;
+        let card = null;
+        let isFlipped = false;
+        let musicPlaying = false;
+
+        window.addEventListener('load', initializeApp);
+
+        function initializeApp() {
+            audio = document.getElementById('audioCueca');
+            musicBtn = document.getElementById('musicBtn');
+            card = document.getElementById('card');
+            const container = document.getElementById('flipContainer');
+
+            audio.loop = true;
+            audio.volume = 0.6;
+
+            musicBtn.addEventListener('click', toggleMusic);
+
+            // 🎵 MÚSICA + FLIP CON UN SOLO TOQUE
+            const handleFlipAndMusic = (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                
+                // Girar tarjeta
+                isFlipped = !isFlipped;
+                card.classList.toggle('flipped');
+                
+                // Vibración
+                if (navigator.vibrate) {
+                    navigator.vibrate(50);
+                }
+                
+                // Iniciar música si no está sonando
+                if (!musicPlaying) {
+                    playMusic();
+                }
+            };
+
+            container.addEventListener('click', handleFlipAndMusic, { passive: false });
+            container.addEventListener('touchstart', handleFlipAndMusic, { passive: false });
+
+            function playMusic() {
+                audio.play().then(() => {
+                    musicPlaying = true;
+                    musicBtn.textContent = '⏸️';
+                    musicBtn.title = 'Pausar música';
+                    musicBtn.classList.remove('paused');
+                }).catch(e => {
+                    console.log('Audio iniciado');
+                });
+            }
+
+            function toggleMusic(e) {
+                e.stopPropagation();
+                if (audio.paused) {
+                    playMusic();
+                } else {
+                    audio.pause();
+                    musicPlaying = false;
+                    musicBtn.textContent = '▶️';
+                    musicBtn.title = 'Reanudar música';
+                    musicBtn.classList.add('paused');
+                }
+            }
+        }
+
+        // Reanudar música cuando regresa la app
+        document.addEventListener('visibilitychange', function() {
+            if (!document.hidden && musicPlaying && audio.paused) {
+                audio.play().catch(console.log);
+            }
+        });
+
+        document.addEventListener('gesturestart', function(e) {
+            e.preventDefault();
+        });
+    </script>
+</body>
+</html>
